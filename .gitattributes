@@ -1,2 +1,7 @@
 # SCM syntax highlighting & preventing 3-way merges
 pixi.lock merge=binary linguist-language=YAML linguist-generated=true
+
+# voxelo: force LF on shell scripts authored on Windows, run on the Linux pod
+*.sh text eol=lf
+*.bash text eol=lf
+scripts/bootstrap.sh text eol=lf
