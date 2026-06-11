@@ -152,9 +152,16 @@ if [[ "${DO_INSTALL}" = "1" && ! -f "${INSTALL_SENTINEL}" ]]; then
         "torchvision==${TORCHVISION_VERSION}" \
         --index-url "${TORCH_INDEX_URL}"
 
+    log "Step 6a.5: build backends into the venv (so --no-build-isolation sdist builds work)"
+    # With --no-build-isolation, sdist-only transitive deps build against the
+    # venv's backends, not an isolated env. hydra-core pulls antlr4-python3-
+    # runtime==4.9.3 (sdist, no wheel) which needs setuptools at build time.
+    # Without these in the venv it dies: "No module named 'setuptools'".
+    uv pip install setuptools wheel hatchling pathspec editables packaging
+
     log "Step 6b: editable install — dvlt[demos] (core + gradio extras)"
-    # --no-build-isolation so the build sees the torch we just pinned and
-    # doesn't drag in a fresh CPU wheel during the editable build.
+    # --no-build-isolation so the build uses the venv's torch (the cu124 pin we
+    # just installed) and the backends from 6a.5, instead of an isolated env.
     cd "${REPO_DIR}"
     uv pip install --no-build-isolation -e ".[demos]"
 
